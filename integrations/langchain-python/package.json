@@ -1,0 +1,9 @@
+{
+  "name": "@mapspot/langchain-python",
+  "version": "0.1.0",
+  "private": true,
+  "description": "langchain-mapdove (integrations/langchain-python); this file only wires it into the workspace's test run",
+  "scripts": {
+    "test": "sh scripts/test.sh"
+  }
+}

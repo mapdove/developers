@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-mapdove"
+version = "0.1.0"
+description = "LangChain tools for MapDove: places, brands and markets with modeled foot traffic, trade areas, demographics and site selection"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "MapDove", email = "support@mapdove.com" }]
+requires-python = ">=3.10"
+dependencies = ["mapdove>=0.1.0,<1", "langchain-core>=1.0.0,<2"]
+keywords = ["langchain", "mapdove", "location intelligence", "foot traffic", "site selection", "agents"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
+  "Topic :: Scientific/Engineering :: GIS",
+]
+
+[project.urls]
+Homepage = "https://github.com/mapdove/developers/tree/main/integrations/langchain-python"
+Documentation = "https://mapdove.com/docs/client-libraries"
+Issues = "https://github.com/mapdove/developers/issues"
+Source = "https://github.com/mapdove/developers/tree/main/integrations/langchain-python"
+
+[project.optional-dependencies]
+test = ["pytest>=7", "pytest-asyncio>=0.23"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/langchain_mapdove"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

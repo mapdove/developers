@@ -1,0 +1,9 @@
+{
+  "name": "@mapspot/openai-agents-python",
+  "version": "0.1.0",
+  "private": true,
+  "description": "mapdove-openai-agents (integrations/openai-agents); this file only wires it into the workspace's test run",
+  "scripts": {
+    "test": "sh scripts/test.sh"
+  }
+}

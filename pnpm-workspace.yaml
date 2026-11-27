@@ -1,0 +1,9 @@
+# The public MapDove packages. Mirrored from MapDove's main repository by its scripts/sync-public-repo.sh.
+packages:
+  - packages/mcp
+  - packages/sdk-js
+  - packages/sdk-python
+  - integrations/langchain-js
+  - integrations/langchain-python
+  - integrations/openai-agents
+  - integrations/gpt-action

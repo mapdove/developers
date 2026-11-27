@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "mapdove",
+  "displayName": "MapDove",
+  "version": "0.1.0",
+  "description": "MapDove's hosted MCP server plus skills for a site check, a market brief and a side-by-side site comparison. Places, brands and markets with modeled foot traffic (modeled estimates, not measurements), trade areas, demographics and site selection.",
+  "author": {
+    "name": "MapDove",
+    "email": "support@mapdove.com",
+    "url": "https://mapdove.com"
+  },
+  "homepage": "https://github.com/mapdove/developers/tree/main/integrations/claude-code-plugin",
+  "repository": "https://github.com/mapdove/developers",
+  "license": "MIT",
+  "keywords": [
+    "mapdove",
+    "mcp",
+    "location intelligence",
+    "foot traffic",
+    "site selection",
+    "trade area"
+  ],
+  "privacyPolicyUrl": "https://mapdove.com/legal/privacy",
+  "termsOfServiceUrl": "https://mapdove.com/legal/terms",
+  "icon": "./.claude-plugin/icon.png"
+}

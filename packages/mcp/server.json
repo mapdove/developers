@@ -1,0 +1,99 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.mapdove/mapdove",
+  "title": "MapDove",
+  "description": "Places, brands and markets: modeled foot traffic, trade areas, demographics and site selection.",
+  "version": "0.3.0",
+  "websiteUrl": "https://mapdove.com/docs/connect-ai-assistants",
+  "repository": {
+    "url": "https://github.com/mapdove/developers",
+    "source": "github",
+    "subfolder": "packages/mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.mapdove.com/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@mapdove/mcp",
+      "version": "0.3.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MAPDOVE_API_KEY",
+          "description": "MapDove API key (ms_live_…) from Settings → API keys; needs a plan with API access.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "MAPDOVE_API_URL",
+          "description": "API origin; change it only for a self-hosted MapDove install.",
+          "isRequired": false,
+          "default": "https://api.mapdove.com"
+        }
+      ]
+    },
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@mapdove/mcp",
+      "version": "0.3.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://127.0.0.1:{--port}/mcp",
+        "headers": [
+          {
+            "name": "Authorization",
+            "description": "Bearer <MAPDOVE_LOCAL_TOKEN>, only when a local token is set.",
+            "isRequired": false,
+            "isSecret": true
+          }
+        ]
+      },
+      "environmentVariables": [
+        {
+          "name": "MAPDOVE_API_KEY",
+          "description": "MapDove API key (ms_live_…) from Settings → API keys; needs a plan with API access.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "MAPDOVE_API_URL",
+          "description": "API origin; change it only for a self-hosted MapDove install.",
+          "isRequired": false,
+          "default": "https://api.mapdove.com"
+        },
+        {
+          "name": "MAPDOVE_LOCAL_TOKEN",
+          "description": "Optional: when set, every request to the local server must send Authorization: Bearer <token>.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "--http",
+          "valueHint": "http",
+          "description": "Serve MCP over Streamable HTTP instead of stdio."
+        },
+        {
+          "type": "named",
+          "name": "--port",
+          "description": "Port to listen on (loopback only).",
+          "format": "number",
+          "default": "3333"
+        }
+      ]
+    }
+  ]
+}

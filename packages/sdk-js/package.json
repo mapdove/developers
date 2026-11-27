@@ -1,0 +1,35 @@
+{
+  "name": "@mapdove/sdk",
+  "version": "0.1.0",
+  "description": "Official TypeScript/JavaScript client for the MapDove API: places, modeled foot traffic, markets and site-selection analyses",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://github.com/mapdove/developers/tree/main/packages/sdk-js#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/mapdove/developers.git", "directory": "packages/sdk-js" },
+  "bugs": { "url": "https://github.com/mapdove/developers/issues", "email": "support@mapdove.com" },
+  "author": "MapDove <support@mapdove.com> (https://mapdove.com)",
+  "keywords": ["mapdove", "location intelligence", "foot traffic", "site selection", "gis", "api client"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "README.md", "LICENSE"],
+  "publishConfig": { "access": "public" },
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "generate": "node scripts/sync-types.mjs",
+    "build": "node scripts/sync-types.mjs --check && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test src/*.test.ts",
+    "prepublishOnly": "pnpm run build && pnpm run test"
+  },
+  "dependencies": {
+    "@types/geojson": "^7946.0.16"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

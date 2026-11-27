@@ -1,0 +1,11 @@
+{
+  "name": "@mapspot/gpt-action",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The trimmed OpenAPI document for a ChatGPT custom GPT action (integrations/gpt-action)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-openapi.mjs",
+    "test": "node --test scripts/*.test.mjs"
+  }
+}

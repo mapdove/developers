@@ -1,0 +1,198 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "mapdove",
+  "display_name": "MapDove",
+  "version": "0.3.0",
+  "description": "Places, brands and markets with modeled foot traffic, trade areas, demographics and site selection.",
+  "long_description": "Ask Claude about places, brands and markets with MapDove: rankings, market share, trade areas, visitor journeys, catchment demographics, workforce (US Census LEHD LODES where available), and site analyses such as a site check, Huff forecasts and site suitability. Visit figures are modeled estimates, not measurements. The extension runs a small local process that forwards every call to MapDove's hosted MCP server with your API key (Settings → API keys; it needs a plan with API access). Each tool call counts as one API call, and site analyses also use one analysis of your plan. Prefer no install and OAuth sign-in on any plan? Add https://api.mapdove.com/mcp as a custom connector instead.",
+  "author": {
+    "name": "MapDove",
+    "email": "support@mapdove.com",
+    "url": "https://mapdove.com"
+  },
+  "homepage": "https://mapdove.com",
+  "documentation": "https://mapdove.com/docs/connect-ai-assistants",
+  "support": "https://mapdove.com/contact",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "MAPDOVE_API_KEY": "${user_config.api_key}",
+        "MAPDOVE_API_URL": "${user_config.api_url}"
+      }
+    }
+  },
+  "user_config": {
+    "api_key": {
+      "type": "string",
+      "title": "MapDove API key",
+      "description": "An API key (ms_live_…) from MapDove → Settings → API keys. Needs a plan with API access.",
+      "sensitive": true,
+      "required": true
+    },
+    "api_url": {
+      "type": "string",
+      "title": "API URL",
+      "description": "Leave as is unless you run a self-hosted MapDove install.",
+      "default": "https://api.mapdove.com",
+      "required": false
+    }
+  },
+  "tools": [
+    {
+      "name": "list_cities",
+      "description": "Find the markets (cities) MapDove covers: every US metro and micro area plus every rural county, the whole of Canada, the UK and Australia (e.g. \"toronto\", \"manchester\", \"sydney\"), and the whole UAE (e.g. \"dubai\", \"abu dhabi\")."
+    },
+    {
+      "name": "list_categories",
+      "description": "List place categories (slug, name, number of places)."
+    },
+    {
+      "name": "list_brands",
+      "description": "List brands (slug, name, category, price tier, number of locations), optionally only one category's."
+    },
+    {
+      "name": "search_places",
+      "description": "Find places in a city, optionally filtered by category, brand slug or a name search (q), sorted by modeled visits (default), by visit change (\"change\", fastest growing first) or by name."
+    },
+    {
+      "name": "rankings",
+      "description": "Rank the places of one category in a city by modeled visits for the period (rank, visits, change_pct vs. the previous period, average daily visits, brand, neighborhood; rank_in_category is the rank in the whole city even when neighborhoods are given)."
+    },
+    {
+      "name": "place_detail",
+      "description": "One place's profile and KPIs for the period: modeled visits, visitors, frequency, dwell time, average daily visits, year-over-year trend, the category average, its percentile in the city, busiest weekday (0 = Sunday) and hour."
+    },
+    {
+      "name": "place_visits",
+      "description": "A place's modeled visit series (visits, visitors, dwell) by day, week or month, with the average of its category in the same city as a benchmark."
+    },
+    {
+      "name": "place_trade_area",
+      "description": "Where a place's modeled visitors come from: the hex cells covering 85% of them, summarized as area, population, households, median income and age, education, families, distance (average and median), customer segments and top neighborhoods."
+    },
+    {
+      "name": "place_nearby",
+      "description": "Places near a place, nearest first, optionally one category within a radius (default 2 km)."
+    },
+    {
+      "name": "cross_shopping",
+      "description": "Other places that a place's modeled visitors also visit (cross-shopping), with overlap share."
+    },
+    {
+      "name": "visitor_journeys",
+      "description": "Modeled visitor journeys of a place: nearby places, categories and brands its visitors go to before and after the visit the same day; brands they over-index on (lift against the market); and visitor origin (local residents, residents of other markets, travellers)."
+    },
+    {
+      "name": "place_workforce",
+      "description": "The workforce around a place: jobs within a radius (default 1 km) by industry, earnings and commute distance, from US Census LEHD LODES where available (check source.kind and available)."
+    },
+    {
+      "name": "market_overview",
+      "description": "A city's market overview for the period: total modeled visits and change, visits and share by category, weekly trend, visits by neighborhood, and the fastest rising and falling places."
+    },
+    {
+      "name": "brand_performance",
+      "description": "A brand's performance for the period across all cities: modeled visits, locations, visits per location and change by city, its share of its category's visits per city (market share), weekly trend, and its locations."
+    },
+    {
+      "name": "market_share",
+      "description": "Each brand's share of one category's modeled visits in a city for the period, with the previous period's share and the change, independents combined, plus the share trend by week or month."
+    },
+    {
+      "name": "market_seasonality",
+      "description": "Seasonality of a city's modeled visits, optionally only one category and/or brand: an index by month and by weekday (1 = average day) and the unusual weeks (well above or below the expected level)."
+    },
+    {
+      "name": "place_seasonality",
+      "description": "Seasonality of one place's modeled visits: an index by month and by weekday (1 = average day) and its unusual weeks."
+    },
+    {
+      "name": "market_migration",
+      "description": "Where people moving into a US market's area (its metro or micro area, or the rural county itself; `metro` in the result) come from (direction in) or where people moving out go (direction out): the area's moves in, out and net, each of its counties' net migration, the top origin or destination counties and states, and moves from abroad."
+    },
+    {
+      "name": "tenant_gaps",
+      "description": "Tenant gap report around an existing place (place_id) or a point (city, lng, lat): the brands that fit the area's demographics but have no location nearby, ranked by score, with the area's catchment. Uses one analysis."
+    },
+    {
+      "name": "site_check",
+      "description": "Checks one site (a place or a point) for a concept: modeled visits to nearby places (summed over the places, not a count of people), road traffic (US), residents, income, daytime workers, competition and more, each ranked against the same market, with a rule-based verdict and confidence. Zoning, ownership, parcel price and lease comps are not covered. Uses one analysis."
+    },
+    {
+      "name": "site_suitability",
+      "description": "Scores every hex cell of a city for opening a business of a category (weighted overlay of the criteria, 0-100) and returns the top sites (rank, score, lng/lat, neighborhood, criteria) spaced apart, plus score statistics. Uses one analysis."
+    },
+    {
+      "name": "score_sites",
+      "description": "Evaluates 1 to 5 candidate points (label, lng, lat) for a category in a city: suitability score and criteria of the hex cell, Huff forecast of modeled visits and market share, and the population within about 1.6 km. Uses one analysis."
+    },
+    {
+      "name": "huff_forecast",
+      "description": "Huff gravity-model forecast for a new store of a category at a point: expected modeled visits, market share, and which existing competitors it would draw from. Uses one analysis."
+    },
+    {
+      "name": "catchment",
+      "description": "Demographics within 1 to 4 rings around a point: population, households, income, age, education, daytime population and more per ring. Uses one analysis."
+    },
+    {
+      "name": "workforce_area",
+      "description": "The workforce in a circle around any point of a city: jobs by industry, earnings and commute distance from US Census LEHD LODES (check source.kind and available). Uses one analysis."
+    },
+    {
+      "name": "area_analysis",
+      "description": "Profiles a polygon inside a city: modeled visits and their trend, places by category, the top places, and the demographics of the area. Uses one analysis."
+    },
+    {
+      "name": "place_history",
+      "description": "A place's modeled visits per month over the long term, with the average of its category in the city and year-over-year change."
+    },
+    {
+      "name": "market_history",
+      "description": "A city's modeled visits per month over the long term, in total and by category, with year-over-year change per category."
+    },
+    {
+      "name": "brand_history",
+      "description": "A brand's modeled visits per month over the long term across all its locations (or one city), with year-over-year change in total and by city."
+    },
+    {
+      "name": "search",
+      "description": "Search MapDove by name for places, brands, cities and categories."
+    },
+    {
+      "name": "fetch",
+      "description": "Fetch one search result by id (place:<id>, brand:<slug>, city:<slug> or category:<slug>): its profile and key figures as text, with a link to it in MapDove."
+    }
+  ],
+  "tools_generated": false,
+  "keywords": [
+    "maps",
+    "location intelligence",
+    "foot traffic",
+    "site selection",
+    "trade area",
+    "demographics",
+    "retail"
+  ],
+  "license": "MIT",
+  "privacy_policies": [
+    "https://mapdove.com/legal/privacy"
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}

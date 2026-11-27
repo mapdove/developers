@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "mapdove",
+  "description": "MapDove plugins for Claude Code: places, brands and markets with modeled foot traffic, trade areas, demographics and site selection.",
+  "owner": { "name": "MapDove", "email": "support@mapdove.com", "url": "https://mapdove.com" },
+  "plugins": [
+    {
+      "name": "mapdove",
+      "source": "./integrations/claude-code-plugin",
+      "description": "MapDove's hosted MCP server plus site-check, market-brief and compare-sites skills. Visits are modeled estimates.",
+      "category": "data",
+      "tags": ["mcp", "location intelligence", "site selection", "foot traffic"]
+    }
+  ]
+}

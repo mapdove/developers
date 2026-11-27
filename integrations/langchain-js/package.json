@@ -1,0 +1,39 @@
+{
+  "name": "@mapdove/langchain",
+  "version": "0.1.0",
+  "description": "LangChain.js tools for MapDove: places, brands and markets with modeled foot traffic, trade areas, demographics and site selection",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://github.com/mapdove/developers/tree/main/integrations/langchain-js#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/mapdove/developers.git", "directory": "integrations/langchain-js" },
+  "bugs": { "url": "https://github.com/mapdove/developers/issues", "email": "support@mapdove.com" },
+  "author": "MapDove <support@mapdove.com> (https://mapdove.com)",
+  "keywords": ["langchain", "mapdove", "agents", "tools", "location intelligence", "foot traffic", "site selection"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "README.md", "LICENSE"],
+  "publishConfig": { "access": "public" },
+  "sideEffects": false,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "pnpm --filter @mapdove/sdk build && tsc -p tsconfig.build.json",
+    "typecheck": "pnpm --filter @mapdove/sdk build && tsc --noEmit",
+    "test": "pnpm --filter @mapdove/sdk build && node --experimental-strip-types --test src/*.test.ts",
+    "prepublishOnly": "pnpm run build && pnpm run test"
+  },
+  "dependencies": {
+    "@mapdove/sdk": "workspace:^",
+    "zod": "^4.6.6"
+  },
+  "peerDependencies": {
+    "@langchain/core": "^1.0.0"
+  },
+  "devDependencies": {
+    "@langchain/core": "^1.5.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

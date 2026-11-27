@@ -1,0 +1,9 @@
+{
+  "name": "@mapspot/sdk-python",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Python client (packages/sdk-python); this file only wires it into the workspace's test run",
+  "scripts": {
+    "test": "sh scripts/test.sh"
+  }
+}
