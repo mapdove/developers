@@ -3,7 +3,7 @@
   "name": "com.mapdove/mapdove",
   "title": "MapDove",
   "description": "Places, brands and markets: modeled foot traffic, trade areas, demographics and site selection.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "websiteUrl": "https://mapdove.com/docs/connect-ai-assistants",
   "repository": {
     "url": "https://github.com/mapdove/developers",
@@ -21,7 +21,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@mapdove/mcp",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -45,7 +45,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@mapdove/mcp",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "streamable-http",

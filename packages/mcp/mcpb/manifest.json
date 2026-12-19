@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "mapdove",
   "display_name": "MapDove",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Places, brands and markets with modeled foot traffic, trade areas, demographics and site selection.",
   "long_description": "Ask Claude about places, brands and markets with MapDove: rankings, market share, trade areas, visitor journeys, catchment demographics, workforce (US Census LEHD LODES where available), and site analyses such as a site check, Huff forecasts and site suitability. Visit figures are modeled estimates, not measurements. The extension runs a small local process that forwards every call to MapDove's hosted MCP server with your API key (Settings → API keys; it needs a plan with API access). Each tool call counts as one API call, and site analyses also use one analysis of your plan. Prefer no install and OAuth sign-in on any plan? Add https://api.mapdove.com/mcp as a custom connector instead.",
   "author": {

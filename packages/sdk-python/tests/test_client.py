@@ -213,7 +213,7 @@ def test_ndjson_features_and_geojson_file(tmp_path):
     assert json.loads(dest.read_text())["type"] == "FeatureCollection"
     assert [c.url.path for c in calls] == ["/api/v1/cities/austin/export.ndjson", "/api/v1/cities/austin/export.geojson"]
     with pytest.raises(ValueError):
-        md.cities.export_to_file("austin", str(dest), format="xlsx")
+        md.cities.export_to_file("austin", str(dest), format="docx")
 
 
 def test_signed_link_download(tmp_path):

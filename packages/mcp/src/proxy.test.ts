@@ -151,7 +151,14 @@ test('after a failed list the proxy keeps trying and announces the tools', async
   const changed = new Promise<void>((resolve) => client.setNotificationHandler(ToolListChangedNotificationSchema, async () => resolve()));
   await assert.rejects(client.listTools(), /503/);
   refusing = false;
-  await changed;
+  // The proxy's retry timer is unref'd (it must never keep a CLI alive), so on Node 22 the test runner sees an empty
+  // event loop while we wait for it and cancels the test: hold the loop open until the retry has run.
+  const keepAlive = setInterval(() => {}, 1_000);
+  try {
+    await changed;
+  } finally {
+    clearInterval(keepAlive);
+  }
   assert.equal((await client.listTools()).tools.length, 2);
   await upstream.close();
 });

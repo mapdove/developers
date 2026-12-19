@@ -68,7 +68,7 @@ def link_token(link_or_token: str) -> str:
     return t
 
 
-_FORMATS = ("csv", "geojson", "ndjson")
+_FORMATS = ("csv", "geojson", "ndjson", "xlsx")
 
 
 def _export_path(slug: str, fmt: str) -> str:
@@ -195,7 +195,8 @@ class _Cities(_Resource):
     def export_to_file(self, slug: str, dest: str, dataset: str = "places", from_: Optional[str] = None,
                        to: Optional[str] = None, format: str = "csv") -> Any:
         """Streams a whole market's export to the file ``dest`` (one export) and returns the bytes written.
-        ``format``: ``csv`` (default), ``geojson`` (one FeatureCollection) or ``ndjson`` (one feature per line)."""
+        ``format``: ``csv`` (default), ``geojson`` (one FeatureCollection), ``ndjson`` (one feature per line) or
+        ``xlsx`` (a formatted Excel workbook: a Summary sheet and the rows)."""
         return self._c._download(_export_path(slug, format), {"dataset": dataset, "from": from_, "to": to}, dest)
 
     def export_features(self, slug: str, dataset: str = "places", from_: Optional[str] = None,
@@ -262,6 +263,14 @@ class _Places(_Resource):
     def export_rows(self, place_id: int, from_: Optional[str] = None, to: Optional[str] = None) -> Any:
         """One place's daily visits CSV as rows (paid plans; one export)."""
         return self._c._csv(f"/places/{int(place_id)}/export.csv", {"from": from_, "to": to})
+
+    def export_to_file(self, place_id: int, dest: str, from_: Optional[str] = None, to: Optional[str] = None,
+                       format: str = "csv") -> Any:
+        """Saves one place's daily visits to the file ``dest`` (paid plans; one export) and returns the bytes
+        written. ``format``: ``csv`` (default) or ``xlsx`` (a formatted Excel workbook with a Summary sheet)."""
+        if format not in ("csv", "xlsx"):
+            raise ValueError("format must be csv or xlsx")
+        return self._c._download(f"/places/{int(place_id)}/export.{format}", {"from": from_, "to": to}, dest)
 
     def compare(self, ids: Sequence[int], from_: Optional[str] = None, to: Optional[str] = None,
                 granularity: Optional[str] = None) -> Any:
@@ -462,8 +471,8 @@ class _Hooks(_Resource):
 
 class _Agent(_Resource):
     """The Ask API: a plain-language question to MapDove's AI assistant, answered from MapDove's analyses (read
-    tools only; it never changes anything). Pro, Business and Enterprise plans. Each ask uses one API call and one assistant
-    message (given back when no answer comes out) plus the analyses its tools use, so it is never retried."""
+    tools only; it never changes anything). Pro, Business and Enterprise plans. Each ask uses one assistant message
+    (given back when no answer comes out) plus the analyses its tools use, and no API call, so it is never retried."""
 
     def ask(self, question: str, *, conversation_id: Optional[str] = None, city: Optional[str] = None,
             locale: Optional[str] = None, timeout: float = 180.0) -> Any:

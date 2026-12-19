@@ -6,6 +6,377 @@ type Locale = 'en' | 'es' | 'de' | 'fr' | 'it' | 'pt' | 'ar' | 'ja' | 'ko' | 'tr
 
 
 export type { Locale };
+// Response types generated from the API's Rust structs (apps/api/src/api_types.rs; `pnpm gen:types`, checked by
+// `pnpm check:types` and `cargo test`). New or changed response types go there; the rest of this file is migrated
+// as its endpoints change.
+/**
+ * Where a referral stands: waiting for the referred account to verify its address and run an analysis, rewarded,
+ * or counted past the referrer's reward cap (no reward).
+ */
+export type ReferralStatus = "pending" | "rewarded" | "capped";
+
+/**
+ * `GET /referrals/me` (accounts only; guests `403 account_required`; `403 referrals_disabled` while the programme is
+ * off). Counts only, never who.
+ */
+export type ReferralsMe = {
+  /**
+   * Extra analyses each workspace gets for the month a referral is rewarded.
+   */
+  bonus_analyses: number;
+  /**
+   * The account's referral code (random, 10 characters).
+   */
+  code: string;
+  /**
+   * Sign-ups recorded with the code.
+   */
+  invited: number;
+  /**
+   * `APP_URL/try?ref=<code>`.
+   */
+  link: string;
+  max_rewarded: number;
+  /**
+   * Bonus analyses the workspace has this calendar month (already included in `limits.analyses_per_month`).
+   */
+  month_bonus: {
+    analyses: number;
+    /**
+     * First day of the month, `YYYY-MM-DD`.
+     */
+    month: string;
+  };
+  /**
+   * Referred workspaces that started paying after a rewarded referral: a month of Pro each, applied by MapDove.
+   */
+  pro_months_earned: number;
+  /**
+   * Of `pro_months_earned`, months MapDove has applied.
+   */
+  pro_months_granted: number;
+  /**
+   * This account's own referral (it signed up through someone's link), if any.
+   */
+  referred: {
+    status: ReferralStatus;
+  } | null;
+  /**
+   * Of `invited`, rewarded (at most `max_rewarded`).
+   */
+  rewarded: number;
+  /**
+   * Of `invited`, accounts that verified their email (half of the reward's conditions; the other is one analysis).
+   */
+  verified: number;
+};
+
+/**
+ * One referral made with the account's code (`GET /referrals/me/list`): a date and a state, never who.
+ */
+export type ReferralItem = {
+  created_at: string;
+  /**
+   * The referred workspace has started paying.
+   */
+  paid: boolean;
+  /**
+   * The month of Pro this referral earned the referrer: earned, applied by MapDove, or none.
+   */
+  pro_month: "earned" | "granted" | null;
+  rewarded_at: string | null;
+  status: ReferralStatus;
+};
+
+/**
+ * How loud the announcement banner is.
+ */
+export type AnnouncementLevel = "info" | "warning" | "critical";
+
+/**
+ * `GET /admin/settings` (and `PATCH`'s answer): the `platform_settings` row.
+ */
+export type PlatformSettings = {
+  signups_enabled: boolean;
+  maintenance_mode: boolean;
+  maintenance_message: string;
+  announcement: string;
+  announcement_level: AnnouncementLevel;
+  default_plan: PlanId;
+  /**
+   * The referral programme: off, sign-ups ignore codes, no reward unlocks, `/referrals/me*` answers
+   * `403 referrals_disabled`.
+   */
+  referrals_enabled: boolean;
+  updated_at: string;
+  updated_by: string | null;
+};
+
+/**
+ * `GET /status`: what any visitor of the app may see (no audit fields), plus the server's public configuration.
+ */
+export type PlatformStatus = {
+  /**
+   * The AI assistant is configured on this server (`/assistant/*` answers 404 otherwise).
+   */
+  ai_assistant: boolean;
+  /**
+   * Who processes assistant conversations: DeepInfra, DeepSeek, Anthropic, or another OpenAI-compatible service.
+   */
+  ai_provider: AssistantProvider | null;
+  announcement: string;
+  announcement_level: AnnouncementLevel;
+  /**
+   * OAuth web client ID for Sign in with Google; null when it isn't configured.
+   */
+  google_client_id: string | null;
+  maintenance: boolean;
+  maintenance_message: string;
+  /**
+   * The referral programme is on (off: the app hides it; `/referrals/me*` answer `403 referrals_disabled`).
+   */
+  referrals_enabled: boolean;
+  signups_enabled: boolean;
+  /**
+   * Cloudflare Turnstile site key: when set, `POST /auth/guest` needs `{ turnstile: <token> }`.
+   */
+  turnstile_site_key: string | null;
+};
+
+/**
+ * A running admin-granted trial (`Org.trial` in `GET /auth/me`, and in the admin console): the workspace has `plan`'s
+ * limits until `ends_at`, then returns to `base_plan` (unless a paid plan starts first).
+ */
+export type PlanTrial = {
+  /**
+   * The workspace's own plan, which applies again when the trial ends.
+   */
+  base_plan: PlanId;
+  ends_at: string;
+  /**
+   * The plan the trial gives (`pro` or `business`).
+   */
+  plan: PlanId;
+};
+
+/**
+ * A suitability criterion (the keys of `weights` and of each hexagon's `criteria`), in the API's order.
+ */
+export type Criterion = "population" | "income" | "daytime" | "traffic" | "growth" | "competition" | "complementary" | "rent" | "gap";
+
+/**
+ * Why a criterion was left out of a market's scores.
+ */
+export type ExclusionReason = "not_covered" | "no_data" | "uniform";
+
+/**
+ * A criterion left out of a market's scores: its weight doesn't count and every hexagon's value is `null`.
+ */
+export type ExcludedCriterion = {
+  criterion: Criterion;
+  reason: ExclusionReason;
+};
+
+export type SuitabilityStats = {
+  max: number;
+  mean: number;
+  min: number;
+};
+
+/**
+ * One of the best hexagons, at least `min_spacing_km` from the better ones.
+ */
+export type TopSite = {
+  /**
+   * Each criterion 0..1 (`null` when excluded) plus `competitors_nearby`.
+   */
+  criteria: Record<string, number | null>;
+  hex_id: number;
+  lat: number;
+  lng: number;
+  neighborhood: string | null;
+  /**
+   * The neighbourhood's English name (official or an official romanisation) when its name isn't in Latin
+   * letters; `null` otherwise or when none is known.
+   */
+  neighborhood_en: string | null;
+  rank: number;
+  score: number;
+};
+
+/**
+ * `POST /sdss/suitability`.
+ */
+export type SuitabilityResult = {
+  /**
+   * Criteria left out of this market's scores (no data, or the same everywhere): their weights don't count and
+   * their values are `null`.
+   */
+  excluded_criteria: Array<ExcludedCriterion>;
+  /**
+   * Hexagon polygons; properties `{ hex_id, score, …criteria (0..1, null when excluded), competitors_nearby,
+   * neighborhood, neighborhood_en }`.
+   */
+  geojson: GeoJSON.FeatureCollection;
+  stats: SuitabilityStats;
+  top_sites: Array<TopSite>;
+};
+
+export type CompareSite = {
+  /**
+   * The 1 mi (imperial markets) or 1.6 km ring.
+   */
+  catchment_1: Catchment;
+  /**
+   * The nearest hexagon's criteria (`null` outside the grid; a criterion `null` when excluded).
+   */
+  criteria: Record<string, number | null> | null;
+  huff: Omit<HuffResult, 'trade_area'>;
+  label: string;
+  lat: number;
+  lng: number;
+  /**
+   * Weighted score (`null` without valid weights, outside the grid, or with nothing to score).
+   */
+  score: number | null;
+};
+
+/**
+ * `POST /sdss/compare-sites`.
+ */
+export type CompareSitesResult = {
+  /**
+   * As in `SuitabilityResult`.
+   */
+  excluded_criteria: Array<ExcludedCriterion>;
+  sites: Array<CompareSite>;
+};
+
+export type AreaToolPoint = {
+  lat: number;
+  lng: number;
+};
+
+/**
+ * Population-weighted over the hexagons the circle covers (each in proportion to the part inside), then rounded: the
+ * tool gives a picture of an area, not data to rebuild the hexagons from.
+ */
+export type AreaToolDemographics = {
+  /**
+   * Yearly population growth as a fraction (0.012 = 1.2 %); `null` where the country has no growth data.
+   */
+  growth_rate: number | null;
+  /**
+   * To the nearest 100 (0 = fewer than 50).
+   */
+  households: number;
+  /**
+   * Whole years.
+   */
+  median_age: number | null;
+  /**
+   * In the market's currency, to about 2 % (the third digit is 0 or 5); `null` where the country has no small-area income (the UAE and the Gulf). Brazil's is
+   * the household head's, Japan's taxable income per household, India's modeled per state: label it as the market
+   * pages do.
+   */
+  median_income: number | null;
+  /**
+   * Share of adults with a college degree, whole percent.
+   */
+  pct_college: number | null;
+  /**
+   * Residents, to the nearest 100 (0 = fewer than 50; Singapore: the resident population only).
+   */
+  population: number;
+};
+
+export type AreaToolMarket = {
+  /**
+   * ISO 3166-1 alpha-2.
+   */
+  country: string;
+  currency: string;
+  name: string;
+  slug: string;
+};
+
+export type AreaToolCategory = {
+  count: number;
+  name: string;
+  slug: string;
+};
+
+/**
+ * `GET /public/tools/area`: who lives within a circle around a point, from the market's hexagons.
+ */
+export type AreaToolResult = {
+  /**
+   * Area of the circle, km².
+   */
+  area_km2: number;
+  /**
+   * The centre, rounded to a 0.005° grid (~500 m): the tool never answers for a more exact point.
+   */
+  center: AreaToolPoint;
+  /**
+   * Share of the circle (0..1) covered by the market's hexagons: below 1 near the market's edge or the coast,
+   * where the figures cover only that part.
+   */
+  coverage: number;
+  demographics: AreaToolDemographics;
+  market: AreaToolMarket;
+  /**
+   * The largest categories by number of places in the circle (at most 8).
+   */
+  places_by_category: Array<AreaToolCategory>;
+  /**
+   * Places in the circle, all categories.
+   */
+  places_total: number;
+  radius_km: number;
+};
+
+export type NearbyToolCategory = {
+  /**
+   * Places in the circle.
+   */
+  count: number;
+  /**
+   * Places in the whole market.
+   */
+  market_count: number;
+  name: string;
+  slug: string;
+};
+
+/**
+ * `GET /public/tools/nearby`: how many businesses of each type are in a circle, next to the whole market's. One
+ * answer holds every category, so a page can switch between them without another lookup.
+ */
+export type NearbyToolResult = {
+  /**
+   * Every category, the zero ones too, the most places in the circle first.
+   */
+  categories: Array<NearbyToolCategory>;
+  /**
+   * The centre, rounded to a 0.005° grid (~500 m), as in [`AreaToolResult`].
+   */
+  center: AreaToolPoint;
+  /**
+   * Share of the circle (0..1) covered by the market's hexagons, as in [`AreaToolResult`].
+   */
+  coverage: number;
+  market: AreaToolMarket;
+  /**
+   * Residents of the whole market, to the nearest 100.
+   */
+  market_population: number;
+  /**
+   * Residents in the circle, to the nearest 100 (0 = fewer than 50; Singapore: the resident population only).
+   */
+  population: number;
+  radius_km: number;
+};
 export type Theme = 'system' | 'light' | 'dark' | 'midnight' | 'sand';
 export type PlanId = 'free' | 'pro' | 'business' | 'enterprise';
 export type Granularity = 'day' | 'week' | 'month';
@@ -15,7 +386,7 @@ export interface ApiErrorBody {
     code:
       | 'not_found' | 'unauthorized' | 'forbidden' | 'bad_request' | 'conflict'
       | 'plan_limit' | 'rate_limited' | 'internal' | 'totp_required' | 'billing_unavailable' | 'maintenance' | 'link_invalid' | 'link_expired'
-      | 'password_required' | 'reauth_required';
+      | 'password_required' | 'reauth_required' | 'account_required' | 'challenge_required' | 'referrals_disabled';
     message: string;
   };
 }
@@ -76,6 +447,18 @@ export interface User {
   has_password: boolean;
   /** A Google account is linked (Sign in with Google). */
   google_linked: boolean;
+  /**
+   * The account proved it controls its email address: a verification or password-reset link we emailed, or Google
+   * sign-in for an address Google is authoritative for. Unverified accounts can use the app; Google sign-in with
+   * their address takes them over (see docs/API.md "Linking by verified email").
+   */
+  email_verified: boolean;
+  /**
+   * A guest session (`POST /auth/guest`): exploring without an account. Its address is a placeholder (never shown),
+   * it has no password, and anything that needs an account answers `403 account_required`. Signing up from the session
+   * (`POST /auth/signup` or `/auth/google`) turns this same user into an account.
+   */
+  is_guest: boolean;
   created_at: string;
 }
 
@@ -83,19 +466,45 @@ export interface User {
 export type BillingInterval = 'month' | 'year';
 
 export interface Org {
-  id: string; name: string; plan: PlanId; suspended: boolean; created_at: string;
+  id: string; name: string;
+  /** The plan whose limits apply now: a running trial's (`trial.plan`), else the workspace's own. */
+  plan: PlanId;
+  suspended: boolean; created_at: string;
   /** Billing period of the workspace's Paddle subscription; null without one (Free, granted plans, Stripe). */
   billing_interval: BillingInterval | null;
   /** Members may use the AI assistant (owners/admins switch it in Settings → Organization). */
   assistant_enabled: boolean;
   /** Members may connect third-party AI assistants through the remote MCP server (Settings → Organization). */
   ai_connectors_enabled: boolean;
+  /** A running no-card trial an admin granted (`plan` is then the trial's); null otherwise. */
+  trial: PlanTrial | null;
 }
 
-export interface Me { user: User; org: Org; limits: PlanLimits; usage: Usage }
+export interface Me {
+  user: User; org: Org; limits: PlanLimits; usage: Usage;
+  /** Slugs of the markets the workspace has opened, oldest first. On a plan with a market allowance (`limits.cities` ≥ 0,
+   * Free: 5) these are the only markets it can use; another is added when first opened while slots remain. */
+  markets?: string[];
+}
+
+/** `GET /org/markets`. */
+export interface OrgMarkets {
+  /** The plan's market allowance (-1: every market). */
+  limit: number;
+  /** Days a market stays before it can be removed (`DELETE /org/markets/:slug`, `409` before). */
+  swap_after_days: number;
+  markets: { slug: string; name: string; added_at: string; removable_at: string }[];
+}
 
 /** Signup/login response for native clients that send `X-Client: mobile` (session token in the body). */
 export interface MeWithToken extends Me { token: string }
+
+/** `POST /auth/guest` response: `started` when this call created the guest (`201`); `false` when the request was
+ * already signed in (a returning guest, or an account) and got its own session back (`200`). */
+export interface GuestResult extends Me { started: boolean }
+
+/** `POST /auth/signup` response: `from_guest` when the request came from a guest session, which became the account. */
+export interface SignupResult extends Me { from_guest: boolean }
 
 /** `POST /auth/google` body. `current_password` answers `409 password_required` (linking by email with the account's password). */
 export interface GoogleAuthRequest {
@@ -104,24 +513,66 @@ export interface GoogleAuthRequest {
   totp?: string;
   company?: string;
   current_password?: string;
+  /** Referral code (`?ref=` of a referral link); used only when this sign-in creates the account or converts a guest. */
+  ref?: string;
 }
+
+/** `POST /auth/signup` body. `ref`: a referral code; an unknown or refused one is ignored silently. `turnstile`: needed when `GET /status` has a site key. */
+export interface SignupRequest {
+  email: string;
+  password: string;
+  name: string;
+  company?: string;
+  ref?: string;
+  turnstile?: string;
+}
+
+// ---- Referrals ----
+// `ReferralStatus`, `ReferralsMe` and `ReferralItem` are generated (generated/api.ts).
+
+/** `GET /referrals/me/list` (newest first). */
+export type ReferralList = Paged<ReferralItem>;
 
 /** `POST /auth/google` response. */
 export interface GoogleAuthResult extends Me {
   /** This sign-in created the account (`201`). */
   new_account: boolean;
+  /** It did so from a guest session: the guest became the account (same user, what it did stays). */
+  from_guest: boolean;
   /** This sign-in connected Google to the existing account with the Google account's verified email. */
   linked_by_email: boolean;
   /**
    * That connection removed the account's old password and signed out its other sessions, API keys and connected AI
-   * apps (when Google is authoritative for the address; otherwise, and for platform admins, the password is kept).
-   * Set a new one with `POST /auth/password/set`.
+   * apps: Google is authoritative for the address and the account had never verified it. A verified account, an
+   * address Google isn't authoritative for and a platform admin keep the password. Set a new one with
+   * `POST /auth/password/set` (within 10 minutes of this sign-in).
    */
   password_removed: boolean;
 }
 
+/**
+ * `POST /auth/password`: `204`. Signs out the other sessions. `revoke_integrations` (default false) also revokes the
+ * API keys the user created and their connected AI apps.
+ */
+export interface ChangePasswordRequest { current_password: string; new_password: string; revoke_integrations?: boolean }
+
 /** `POST /auth/password/set` (accounts without a password, within 10 minutes of signing in): returns `Me`. */
 export interface SetPasswordRequest { new_password: string }
+
+/** `POST /auth/password/forgot`: always `204` (whether or not an account has this address). */
+export interface ForgotPasswordRequest { email: string }
+
+/**
+ * `POST /auth/password/reset`: the token from the emailed link. Returns `Me` and signs in; `401 totp_required` with 2FA
+ * on (send again with `totp`; the link isn't used up), `403 link_invalid`, `410 link_expired`.
+ */
+export interface ResetPasswordRequest { token: string; new_password: string; totp?: string }
+
+/**
+ * `POST /auth/email/verify`, signed in to the account the link was sent for: the token from the emailed link (`204`;
+ * `401` signed out, `403 link_invalid`, `410 link_expired`).
+ */
+export interface VerifyEmailRequest { token: string }
 
 export interface Member { id: string; email: string; name: string; org_role: User['org_role']; created_at: string; last_login_at: string | null }
 
@@ -157,7 +608,7 @@ export interface CityDetail extends City {
   data_range: { from: string; to: string };
   kpis: { visits_30d: number; visits_prev_30d: number; change_pct: number; median_income: number; daytime_pop: number };
   categories: { slug: string; name: string; color: string; places: number; visits_30d: number; change_pct: number }[];
-  neighborhoods: { id: number; name: string; population: number; median_income: number; places: number }[];
+  neighborhoods: { id: number; name: string; /** English name (official, a chain's, or an official romanisation); null when the name is already Latin-script or none is known. */ name_en?: string | null; population: number; median_income: number; places: number }[];
 }
 
 export interface HexProps {
@@ -172,9 +623,12 @@ export interface HexProps {
   pct_family: number;
   rent_index: number;
   traffic_index: number;
-  growth_rate: number;
+  /** Annual growth (fraction); `null` where growth isn't available (`NO_GROWTH_COUNTRIES`, none today: docs/API.md "Growth"). */
+  growth_rate: number | null;
   segment: string;
   neighborhood: string | null;
+  /** English name of the neighbourhood (official or an official romanisation); null when its name is already Latin-script or none is known. */
+  neighborhood_en?: string | null;
 }
 
 export interface Category { id: number; slug: string; name: string; color: string; icon: string; places: number }
@@ -186,6 +640,8 @@ export interface CategoryRef { slug: string; name: string; color: string }
 /** `GET /places/geojson` feature properties. `visit_rank`: percentile (0–1) by 30-day visits within the whole city. */
 export interface PlaceFeatureProps {
   id: number; name: string; category: string; color: string; icon: string;
+  /** English name (official, a chain's, or an official romanisation); null when the name is already Latin-script or none is known. */
+  name_en?: string | null;
   brand: string | null; brand_name: string | null; brand_color: string | null;
   visits_30d: number; visit_rank: number;
 }
@@ -195,11 +651,15 @@ export type PlacesGeojson = GeoJSON.FeatureCollection<GeoJSON.Point, PlaceFeatur
 export interface PlaceSummary {
   id: number;
   name: string;
+  /** English name (official, a chain's, or an official romanisation); null when the name is already Latin-script or none is known. */
+  name_en?: string | null;
   address: string;
   city: string;
   category: CategoryRef;
   brand: { slug: string; name: string } | null;
   neighborhood: string | null;
+  /** English name of the neighbourhood (official or an official romanisation); null when its name is already Latin-script or none is known. */
+  neighborhood_en?: string | null;
   lng: number;
   lat: number;
   sqft: number;
@@ -214,6 +674,17 @@ export interface PlaceSummary {
 export interface PlaceDetail extends PlaceSummary {
   opened_on: string | null;
   footprint: GeoJSON.Polygon;
+  /** The shopping mall the place is in (an OpenStreetMap mall outline around it); `id` is the mall's own place when
+   * one matches the outline, else `null`. `null` for the mall itself and places outside any mapped mall. */
+  inside_mall: { id: number | null; name: string } | null;
+  /** Phone number as the sources write it (Overture Maps, OpenStreetMap), or `null`. */
+  phone: string | null;
+  /** The place's website: always an `http(s)://` URL, or `null`. */
+  website: string | null;
+  /** OpenStreetMap `opening_hours` as mapped (e.g. `"Mo-Fr 08:00-18:00; Sa 09:00-14:00"`), or `null`. */
+  opening_hours: string | null;
+  /** The market's IANA time zone (`"America/Chicago"`): opening hours are local time there. */
+  timezone: string;
   range: { from: string; to: string };
   kpis: {
     visits: number;
@@ -246,7 +717,7 @@ export interface TradeAreaSummary {
   avg_distance_km: number;
   p50_distance_km: number;
   segments: SegmentShare[];
-  neighborhoods: { name: string; share: number }[];
+  neighborhoods: { name: string; /** English name (official, a chain's, or an official romanisation); null when the name is already Latin-script or none is known. */ name_en?: string | null; share: number }[];
 }
 
 export interface TradeArea { summary: TradeAreaSummary; geojson: GeoJSON.FeatureCollection }
@@ -289,7 +760,7 @@ export interface MarketOverview {
   by_category: { slug: string; name: string; color: string; visits: number; change_pct: number | null; share: number }[];
   trend: { date: string; visits: number }[];
   top_movers: { up: PlaceSummary[]; down: PlaceSummary[] };
-  by_neighborhood: { name: string; visits: number; change_pct: number | null }[];
+  by_neighborhood: { name: string; /** English name (official, a chain's, or an official romanisation); null when the name is already Latin-script or none is known. */ name_en?: string | null; visits: number; change_pct: number | null }[];
 }
 
 export interface BrandPerformance {
@@ -300,17 +771,10 @@ export interface BrandPerformance {
   market_share: { city: string; share: number }[];
 }
 
-export type Criterion = 'population' | 'income' | 'daytime' | 'traffic' | 'growth' | 'competition' | 'complementary' | 'rent' | 'gap';
+// `Criterion`, `ExclusionReason`, `ExcludedCriterion`, `TopSite`, `SuitabilityResult` and `CompareSitesResult` are
+// generated (generated/api.ts).
 export type Weights = Partial<Record<Criterion, number>>;
 export const CRITERIA: Criterion[] = ['population', 'income', 'daytime', 'traffic', 'growth', 'competition', 'complementary', 'rent', 'gap'];
-
-export interface TopSite { rank: number; hex_id: number; score: number; lng: number; lat: number; neighborhood: string | null; criteria: Record<string, number> }
-
-export interface SuitabilityResult {
-  geojson: GeoJSON.FeatureCollection;
-  top_sites: TopSite[];
-  stats: { min: number; max: number; mean: number };
-}
 
 export interface HuffImpact {
   place_id: number;
@@ -352,18 +816,6 @@ export interface Catchment {
   segments: SegmentShare[];
   places_by_category: { slug: string; name: string; color: string; count: number }[];
   geometry: GeoJSON.Polygon;
-}
-
-export interface CompareSitesResult {
-  sites: {
-    label: string;
-    lng: number;
-    lat: number;
-    score: number | null;
-    criteria: Record<string, number> | null;
-    huff: Omit<HuffResult, 'trade_area'>;
-    catchment_1: Catchment;
-  }[];
 }
 
 // ---------- workforce & commuters (docs/API.md "Workforce & commuters") ----------
@@ -665,7 +1117,7 @@ export interface TenantGapCategory {
   top_brands: { slug: string; name: string }[];
 }
 
-export interface TenantGapPlace { id: number; name: string; category: string; brand: string | null; lng: number; lat: number; distance_km: number }
+export interface TenantGapPlace { id: number; name: string; /** English name (official, a chain's, or an official romanisation); null when the name is already Latin-script or none is known. */ name_en?: string | null; category: string; brand: string | null; lng: number; lat: number; distance_km: number }
 
 export interface TenantGapsResult {
   center: { city: string; lng: number; lat: number; place: { id: number; name: string; category: string } | null };
@@ -740,7 +1192,9 @@ export interface SiteCheckAction {
 export interface SiteCheckResult {
   site: {
     city: string; city_name: string; country: string; currency: string; lng: number; lat: number;
-    place: { id: number; name: string; category: string } | null; neighborhood: string | null;
+    place: { id: number; name: string; /** English name (official, a chain's, or an official romanisation); null when the name is already Latin-script or none is known. */ name_en?: string | null; category: string } | null; neighborhood: string | null;
+    /** English name of the neighbourhood (official or an official romanisation); null when its name is already Latin-script or none is known. */
+    neighborhood_en?: string | null;
   };
   category: { slug: string; name: string };
   radius_m: number;
@@ -805,21 +1259,7 @@ export interface DataSource { name: string; what: string; license: string; attri
 export interface DatasetInfo { kind: 'synthetic' | 'open'; version: string; imported_at: string | null; sources: DataSource[] }
 
 export type LimitOverrides = Partial<PlanLimits>;
-export type AnnouncementLevel = 'info' | 'warning' | 'critical';
-export interface PlatformSettings {
-  signups_enabled: boolean; maintenance_mode: boolean; maintenance_message: string;
-  announcement: string; announcement_level: AnnouncementLevel; default_plan: PlanId;
-  updated_at: string; updated_by: string | null;
-}
-export interface PlatformStatus {
-  maintenance: boolean; maintenance_message: string; announcement: string; announcement_level: AnnouncementLevel; signups_enabled: boolean;
-  /** OAuth web client ID for Sign in with Google; null when it isn't configured. */
-  google_client_id: string | null;
-  /** The AI assistant is configured on this server (`/assistant/*` answers 404 otherwise). */
-  ai_assistant: boolean;
-  /** Who processes assistant conversations: DeepInfra, DeepSeek, Anthropic, or another OpenAI-compatible service. */
-  ai_provider: AssistantProvider | null;
-}
+// `AnnouncementLevel`, `PlatformSettings` and `PlatformStatus` are generated (generated/api.ts).
 export type AssistantProvider = 'deepseek' | 'deepinfra' | 'anthropic' | 'other';
 
 export interface WaitlistEntry {
@@ -1404,7 +1844,7 @@ export interface ExportSchedule {
   /** Null when the market no longer exists. */
   city_name: string | null;
   dataset: MarketExportDataset;
-  format: MarketExportFormat;
+  format: ScheduledExportFormat;
   frequency: ReportFrequency;
   /** ISO weekday for weekly exports (1 = Monday … 7 = Sunday); null for monthly (sent on the 1st). */
   weekday: number | null;
@@ -1420,7 +1860,7 @@ export interface ExportScheduleBody {
   name?: string;
   city?: string;
   dataset?: MarketExportDataset;
-  format?: MarketExportFormat;
+  format?: ScheduledExportFormat;
   frequency?: ReportFrequency;
   weekday?: number;
   enabled?: boolean;
@@ -1431,7 +1871,7 @@ export interface ExportReadyData {
   schedule: { id: string; name: string; frequency: ReportFrequency };
   market: { slug: string; name: string };
   dataset: MarketExportDataset;
-  format: MarketExportFormat;
+  format: ScheduledExportFormat;
   /** Places only: the period exported (the same number of days before it is included for comparison). */
   range: { from: string; to: string } | null;
   url: string;
@@ -1539,14 +1979,17 @@ export type EmbedUnavailableReason =
   | 'disabled' | 'view_limit' | 'plan' | 'maintenance' | 'rate_limited' | 'not_found' | 'domain' | 'error';
 export interface EmbedUnavailable { status: 'unavailable'; reason: EmbedUnavailableReason }
 
-// ---- PDF report export (docs/API.md "Report export") ----
+// ---- Report export: PDF, Excel and CSV (docs/API.md "Report export") ----
 
 /** What `GET /cities/:slug/export.csv?dataset=` exports. Mirrors DATASETS in apps/api/src/routes/market_export.rs. */
 export const MARKET_EXPORT_DATASETS = ['places', 'hexes', 'neighborhoods'] as const;
 export type MarketExportDataset = (typeof MARKET_EXPORT_DATASETS)[number];
 /** File formats of a market export (`/cities/:slug/export.<format>`). Mirrors FORMATS in apps/api/src/routes/market_export.rs. */
-export const MARKET_EXPORT_FORMATS = ['csv', 'geojson', 'ndjson'] as const;
+export const MARKET_EXPORT_FORMATS = ['csv', 'geojson', 'ndjson', 'xlsx'] as const;
 export type MarketExportFormat = (typeof MARKET_EXPORT_FORMATS)[number];
+/** Formats a scheduled export can send (no `xlsx`). Mirrors SCHEDULE_FORMATS in apps/api/src/routes/market_export.rs. */
+export const SCHEDULED_EXPORT_FORMATS = ['csv', 'geojson', 'ndjson'] as const;
+export type ScheduledExportFormat = (typeof SCHEDULED_EXPORT_FORMATS)[number];
 
 /** Reports the app exports as PDF. Mirrors REPORT_TYPES in apps/api/src/routes/exports.rs (a test compares them). */
 export const REPORT_TYPES = [
@@ -1558,6 +2001,23 @@ export type ReportType = (typeof REPORT_TYPES)[number];
 export interface ExportBody { format: 'pdf'; report: ReportType; target?: string }
 /** POST /exports response. */
 export interface ExportRecord { format: 'pdf'; report: ReportType; exports_this_month: number }
+
+/**
+ * How a workbook column (or summary value) is stored and shown (`apps/api/src/xlsx.rs` `Fmt`): `int` `#,##0`,
+ * `dec1`/`dec2` decimals, `pct` a percentage in points (12.5 = 12.5 %), `share` a fraction (0.125 = 12.5 %), `date`
+ * an ISO date, `date_time` an ISO timestamp (UTC), `coord` six decimals, `link` text with an optional link.
+ */
+export type XlsxFmt = 'text' | 'int' | 'dec1' | 'dec2' | 'pct' | 'share' | 'date' | 'date_time' | 'coord' | 'link';
+/** A workbook cell: a number, text, a link (to the app only; other URLs are written as plain text) or empty. */
+export type XlsxCell = number | string | { text: string; url: string } | null;
+export interface XlsxColumn { header: string; fmt?: XlsxFmt }
+export interface XlsxSheet { name: string; columns: XlsxColumn[]; rows: XlsxCell[][] }
+/** A summary row: label + value, a section heading (`heading: true`) or a note (no label). */
+export interface XlsxSummaryItem { label?: string; value?: XlsxCell; fmt?: XlsxFmt; heading?: boolean }
+/** A report workbook: a summary sheet, then one sheet per table (at most 16 sheets, 64 columns, 100,000 rows, 250,000 cells). */
+export interface XlsxBook { title: string; subject?: string; summary_name?: string; summary: XlsxSummaryItem[]; sheets: XlsxSheet[]; /** Sheets laid out right to left (Arabic). */ rtl?: boolean }
+/** `POST /exports/xlsx` (the workbook) and `POST /exports/csv` (table `sheet`, default 0) body. */
+export interface ReportFileBody { report: ReportType; target?: string; book: XlsxBook; sheet?: number }
 
 /** Largest report logo the API accepts (decoded bytes; PNG, JPEG or WebP). */
 export const REPORT_LOGO_MAX_BYTES = 256 * 1024;
@@ -1575,7 +2035,9 @@ export interface MarketProfile {
     | 'AT' | 'BE' | 'BG' | 'HR' | 'CY' | 'CZ' | 'DK' | 'EE' | 'FI' | 'FR' | 'DE' | 'GR' | 'HU' | 'IE' | 'IT' | 'LV'
     | 'LT' | 'LU' | 'MT' | 'NL' | 'PL' | 'PT' | 'RO' | 'SK' | 'SI' | 'ES' | 'SE'
     // Asia (docs/INTERNATIONAL.md; shown once loaded)
-    | 'SG' | 'KR' | 'JP' | 'IN' | 'TR';
+    | 'SG' | 'KR' | 'JP' | 'IN' | 'TR'
+    // the Americas
+    | 'MX';
   currency: string;
   units: 'metric' | 'imperial';
   population: number | null;
@@ -1585,7 +2047,11 @@ export interface MarketProfile {
   neighborhoods: number;
   places: number;
   categories: { slug: string; places: number }[];
+  /** Places per category slug, every category that has any (`categories` lists the six largest). */
+  category_counts: Record<string, number>;
   chains: { name: string; locations: number }[];
+  /** `[lng, lat]` of a spot in the market's centre (where it has the most places, on the free tools' grid). */
+  center: [number, number] | null;
   peak_doy: number;
 }
 

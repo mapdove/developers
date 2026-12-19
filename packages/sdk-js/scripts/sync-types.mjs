@@ -3,7 +3,10 @@
 //   node scripts/sync-types.mjs          write src/types.gen.ts
 //   node scripts/sync-types.mjs --check  fail when it is stale (run by build and by the tests)
 //
-// Platform-admin shapes (`Admin*`: the admin console's own endpoints, never reachable with an API key) are left out.
+// Platform-admin shapes (`Admin*`: the admin console's own endpoints) and the app's search box (`Search*`, `GET /search`,
+// sessions only) are left out: no API key reaches them.
+// Types generated from the Rust structs (packages/shared/src/generated/*.ts, re-exported by types.ts with
+// `export type * from './generated/<name>.ts'`) are inlined where that line is.
 // In the public mirror (github.com/mapdove/developers) there is no packages/shared: src/types.gen.ts is vendored as
 // generated in MapDove's main repository, and `--check` has nothing to compare it with.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -39,19 +42,34 @@ function chunks(text) {
   return out;
 }
 
-const ADMIN = /^export (?:interface|type) (Admin[A-Za-z]*)\b/m;
+const ADMIN = /^export (?:interface|type) (Admin[A-Za-z]*|SearchPlace|SearchBrand|SearchMarket|SearchResults)\b/m;
 
-/** The file without the platform-admin declarations; fails if anything left still names one. */
+/** The file without the platform-admin and search-box declarations; fails if anything left still names one. */
 export function withoutAdmin(text) {
   const kept = chunks(text).filter((c) => !ADMIN.test(c.lines.join('\n')));
   const result = kept.map((c) => c.lines.join('\n')).join('\n');
-  const left = result.match(/\bAdmin[A-Z][A-Za-z]*\b/);
-  if (left) throw new Error(`${left[0]} is still referenced after removing the platform-admin types`);
+  const left = result.match(/\b(?:Admin[A-Z][A-Za-z]*|SearchPlace|SearchBrand|SearchMarket|SearchResults)\b/);
+  if (left) throw new Error(`${left[0]} is still referenced after removing the session-only types`);
   return result;
 }
 
+/**
+ * types.ts with each `export type * from './generated/<name>.ts';` replaced by that file's declarations, and the
+ * imports between them (types.ts importing generated names, generated files importing hand-written ones) dropped.
+ */
+export function inlineGenerated(types) {
+  const own = /^import type \{[^}]*\} from '\.\/generated\/[\w-]+\.ts';\n/gm;
+  return types.replace(own, '').replace(/^export type \* from '\.\/generated\/([\w-]+)\.ts';$/gm, (_, name) => {
+    const text = readFileSync(join(shared, 'generated', `${name}.ts`), 'utf8');
+    return text
+      .replace(/^\/\/ GENERATED .*\n/m, '')
+      .replace(/^import type \{[^}]*\} from '\.\.\/types\.ts';\n/m, '')
+      .trim();
+  });
+}
+
 export function generate() {
-  const types = readFileSync(join(shared, 'types.ts'), 'utf8');
+  const types = inlineGenerated(readFileSync(join(shared, 'types.ts'), 'utf8'));
   const locales = readFileSync(join(shared, 'locales.ts'), 'utf8');
   const m = locales.match(/export const LOCALES = \[([^\]]+)\] as const;/);
   if (!m) throw new Error('LOCALES not found in packages/shared/src/locales.ts');

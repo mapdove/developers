@@ -86,7 +86,7 @@ the hosted one, and the local package stays a ~200-line transport.
 
 ```bash
 export MAPDOVE_API_KEY=ms_live_…
-npx -y @mapdove/mcp --http                  # → mapdove-mcp 0.3.0: serving MCP at http://127.0.0.1:3333/mcp
+npx -y @mapdove/mcp --http                  # → mapdove-mcp 0.3.1: serving MCP at http://127.0.0.1:3333/mcp
 npx -y @mapdove/mcp --http --port 4000      # another port (0 picks a free one)
 MAPDOVE_LOCAL_TOKEN="$(openssl rand -hex 24)" npx -y @mapdove/mcp --http   # also require a local bearer token
 ```

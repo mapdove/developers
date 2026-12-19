@@ -110,7 +110,10 @@ export class MapDove {
     /** The same export as newline-delimited GeoJSON features, for markets too big for one document: read it with `ndjsonFeatures(res)`. */
     exportNdjson: (slug: string, o: MarketExport = {}, signal?: AbortSignal) =>
       this.http.request<Response>('GET', `/cities/${enc(slug)}/export.ndjson`, { query: { ...o }, raw: true, signal }),
-    /** Any export format: `csv` (default), `geojson` or `ndjson`. */
+    /** The same export as a formatted Excel workbook (Summary sheet + the rows; built, then sent: an `.xlsx` Response, read it with `await res.arrayBuffer()`). */
+    exportXlsx: (slug: string, o: MarketExport = {}, signal?: AbortSignal) =>
+      this.http.request<Response>('GET', `/cities/${enc(slug)}/export.xlsx`, { query: { ...o }, raw: true, signal }),
+    /** Any export format: `csv` (default), `geojson`, `ndjson` or `xlsx`. */
     export: (slug: string, o: MarketExport & { format?: MarketExportFormat } = {}, signal?: AbortSignal) => {
       const { format = 'csv', ...rest } = o;
       return this.http.request<Response>('GET', `/cities/${enc(slug)}/export.${format}`, { query: { ...rest }, raw: true, signal });
@@ -152,9 +155,9 @@ export class MapDove {
 
   /**
    * The Ask API: a plain-language question to MapDove's AI assistant, answered from MapDove's analyses (read tools
-   * only; it never changes anything). Pro, Business and Enterprise plans. Each ask uses one API call and one assistant message of
-   * the monthly allowance (given back when no answer comes out) plus the analyses its tools use, so it is never
-   * retried. A turn can take up to 150 s: the request waits up to `timeoutMs` (default 180 000).
+   * only; it never changes anything). Pro, Business and Enterprise plans. Each ask uses one assistant message of the
+   * monthly allowance (given back when no answer comes out) plus the analyses its tools use, and no API call, so it
+   * is never retried. A turn can take up to 150 s: the request waits up to `timeoutMs` (default 180 000).
    *
    * ```ts
    * const r = await md.agent.ask({ question: 'Which coffee chains grew fastest in Austin last quarter?' });
@@ -203,6 +206,9 @@ export class MapDove {
     /** Daily visits of one place as CSV (paid plans; one export). Returns the streamed Response. */
     exportCsv: (id: number, r: Range = {}, signal?: AbortSignal) =>
       this.http.request<Response>('GET', `/places/${id}/export.csv`, { query: { ...r }, raw: true, signal }),
+    /** Daily visits of one place as a formatted Excel workbook (paid plans; one export). Returns the Response (`await res.arrayBuffer()`). */
+    exportXlsx: (id: number, r: Range = {}, signal?: AbortSignal) =>
+      this.http.request<Response>('GET', `/places/${id}/export.xlsx`, { query: { ...r }, raw: true, signal }),
     compare: (ids: readonly number[], o: Range & { granularity?: Granularity } = {}) =>
       this.get<Comparison>('/compare', { ids, ...o }),
     /** Where the place's visitors go before and after their visit the same day (modeled). */

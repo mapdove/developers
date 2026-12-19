@@ -6,7 +6,7 @@ the platform's `fetch`), for Node 18+, browsers, Deno and Bun.
 
 Visit figures are **modeled estimates**, built from open data (places from OpenStreetMap and Overture Maps, census
 and population data), not measurements, and no device data is used. See
-[how the data is modeled](https://mapdove.com/docs/demo-data).
+[how the data is modeled](https://mapdove.com/docs/data-sources).
 
 ## Install
 
@@ -118,8 +118,8 @@ const next = await md.agent.ask({ question: 'And in Dallas?', conversation_id: r
 await md.agent.deleteConversation(r.conversation_id);
 ```
 
-Each ask uses one API call and one assistant message of the monthly allowance (given back when no answer comes out),
-plus the analyses its tools use, so it is never retried. A turn can take up to 150 seconds; the request waits up to
+Each ask uses one assistant message of the monthly allowance (given back when no answer comes out) plus the
+analyses its tools use, and no API call, so it is never retried. A turn can take up to 150 seconds; the request waits up to
 `timeoutMs` (default 180 000). Server-sent events (`stream: true`) are documented in the [API reference](https://mapdove.com/docs/api-overview) ("Ask API").
 
 ## Errors, plan limits and retries

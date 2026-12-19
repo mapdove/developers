@@ -285,7 +285,7 @@
     {
       "name": "site_suitability",
       "title": "Site suitability",
-      "description": "Uses one analysis. Scores every hex cell of a city for opening a business of a category (weighted overlay of the criteria, 0-100) and returns the top sites (rank, score, lng/lat, neighborhood, criteria) spaced apart, plus score statistics. Use it to find the best areas for a new location.",
+      "description": "Uses one analysis. Scores every hex cell of a city for opening a business of a category (weighted overlay of the criteria, 0-100) and returns the top sites (rank, score, lng/lat, neighborhood, criteria) spaced apart, plus score statistics. Criteria the market has no data for (e.g. income in the UAE, the Gulf and India) or that are the same everywhere are listed in excluded_criteria, left out of the score and null in criteria: say so, never read them as weak. Use it to find the best areas for a new location.",
       "metered": true,
       "props": [
         "category",
@@ -302,7 +302,7 @@
     {
       "name": "score_sites",
       "title": "Score candidate sites",
-      "description": "Uses one analysis. Evaluates 1 to 5 candidate points (label, lng, lat) for a category in a city: suitability score and criteria of the hex cell, Huff forecast of modeled visits and market share, and the population within about 1.6 km. Use it to score a specific location or to compare candidates.",
+      "description": "Uses one analysis. Evaluates 1 to 5 candidate points (label, lng, lat) for a category in a city: suitability score and criteria of the hex cell, Huff forecast of modeled visits and market share, and the population within about 1.6 km. Criteria in excluded_criteria have no data in the market and are left out of the score (null in criteria). Use it to score a specific location or to compare candidates.",
       "metered": true,
       "props": [
         "category",
@@ -338,7 +338,7 @@
     {
       "name": "catchment",
       "title": "Catchment demographics",
-      "description": "Uses one analysis. Demographics within 1 to 4 rings around a point: population, households, income, age, education, daytime population and more per ring. Rings are distances in km or mi, or drive times in minutes (unit \"min\").",
+      "description": "Uses one analysis. Demographics within 1 to 4 rings around a point: population, households, income, age, education, daytime population and more per ring. A null figure is not available there: say so, never read it as 0. Rings are distances in km or mi, or drive times in minutes (unit \"min\").",
       "metered": true,
       "props": [
         "description",
