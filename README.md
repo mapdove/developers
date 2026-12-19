@@ -20,8 +20,7 @@ foot traffic, trade areas, demographics, workforce and site selection.
 | [`integrations/gpt-action`](integrations/gpt-action) | — | `openapi.yaml` and instructions for a ChatGPT custom GPT action | paste into a GPT |
 | [`integrations/claude-code-plugin`](integrations/claude-code-plugin) | Claude Code plugin | The hosted MCP server plus `site-check`, `market-brief` and `compare-sites` skills | `/plugin marketplace add mapdove/developers` then `/plugin install mapdove@mapdove` |
 
-Until a package's first release is on npm or PyPI, its install command above won't resolve yet; the package READMEs
-show how to build from this repository.
+All of these packages are published on npm or PyPI. Their READMEs also show how to build them from this repository.
 
 API keys (`ms_live_…`) come from MapDove under Settings → API keys and need a plan with API access. Each call counts
 as one API call; site analyses also use one analysis of the plan's monthly allowance.

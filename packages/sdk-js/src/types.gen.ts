@@ -94,25 +94,6 @@ export type ReferralItem = {
 export type AnnouncementLevel = "info" | "warning" | "critical";
 
 /**
- * `GET /admin/settings` (and `PATCH`'s answer): the `platform_settings` row.
- */
-export type PlatformSettings = {
-  signups_enabled: boolean;
-  maintenance_mode: boolean;
-  maintenance_message: string;
-  announcement: string;
-  announcement_level: AnnouncementLevel;
-  default_plan: PlanId;
-  /**
-   * The referral programme: off, sign-ups ignore codes, no reward unlocks, `/referrals/me*` answers
-   * `403 referrals_disabled`.
-   */
-  referrals_enabled: boolean;
-  updated_at: string;
-  updated_by: string | null;
-};
-
-/**
  * `GET /status`: what any visitor of the app may see (no audit fields), plus the server's public configuration.
  */
 export type PlatformStatus = {
@@ -1258,14 +1239,8 @@ export interface Paged<T> { total: number; items: T[] }
 export interface DataSource { name: string; what: string; license: string; attribution?: string; retrieved?: string }
 export interface DatasetInfo { kind: 'synthetic' | 'open'; version: string; imported_at: string | null; sources: DataSource[] }
 
-export type LimitOverrides = Partial<PlanLimits>;
-// `AnnouncementLevel`, `PlatformSettings` and `PlatformStatus` are generated (generated/api.ts).
+// `AnnouncementLevel`, `PlatformStatus` and the admin settings row are generated (generated/api.ts).
 export type AssistantProvider = 'deepseek' | 'deepinfra' | 'anthropic' | 'other';
-
-export interface WaitlistEntry {
-  id: number; email: string; name: string | null; company: string | null; message: string | null;
-  source: string | null; locale: string | null; created_at: string;
-}
 
 // ---- Billing ----
 

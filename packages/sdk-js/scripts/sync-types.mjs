@@ -3,7 +3,7 @@
 //   node scripts/sync-types.mjs          write src/types.gen.ts
 //   node scripts/sync-types.mjs --check  fail when it is stale (run by build and by the tests)
 //
-// Platform-admin shapes (`Admin*`: the admin console's own endpoints) and the app's search box (`Search*`, `GET /search`,
+// Platform-admin shapes (`Admin*`, `PlatformSettings`, `LimitOverrides`, `WaitlistEntry`: the admin console's own endpoints) and the app's search box (`Search*`, `GET /search`,
 // sessions only) are left out: no API key reaches them.
 // Types generated from the Rust structs (packages/shared/src/generated/*.ts, re-exported by types.ts with
 // `export type * from './generated/<name>.ts'`) are inlined where that line is.
@@ -42,13 +42,13 @@ function chunks(text) {
   return out;
 }
 
-const ADMIN = /^export (?:interface|type) (Admin[A-Za-z]*|SearchPlace|SearchBrand|SearchMarket|SearchResults)\b/m;
+const ADMIN = /^export (?:interface|type) (Admin[A-Za-z]*|PlatformSettings|LimitOverrides|WaitlistEntry|SearchPlace|SearchBrand|SearchMarket|SearchResults)\b/m;
 
 /** The file without the platform-admin and search-box declarations; fails if anything left still names one. */
 export function withoutAdmin(text) {
   const kept = chunks(text).filter((c) => !ADMIN.test(c.lines.join('\n')));
   const result = kept.map((c) => c.lines.join('\n')).join('\n');
-  const left = result.match(/\b(?:Admin[A-Z][A-Za-z]*|SearchPlace|SearchBrand|SearchMarket|SearchResults)\b/);
+  const left = result.match(/\b(?:Admin[A-Z][A-Za-z]*|PlatformSettings|LimitOverrides|WaitlistEntry|SearchPlace|SearchBrand|SearchMarket|SearchResults)\b/);
   if (left) throw new Error(`${left[0]} is still referenced after removing the session-only types`);
   return result;
 }

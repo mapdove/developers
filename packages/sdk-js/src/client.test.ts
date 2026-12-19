@@ -146,7 +146,7 @@ test('src/types.gen.ts matches packages/shared (run `pnpm --filter @mapdove/sdk 
 
 test('src/types.gen.ts has no platform-admin types', () => {
   const cur = readFileSync(fileURLToPath(new URL('./types.gen.ts', import.meta.url)), 'utf8');
-  assert.doesNotMatch(cur, /\bAdmin[A-Z]\w*|-- platform admin/);
+  assert.doesNotMatch(cur, /\bAdmin[A-Z]\w*|\b(?:PlatformSettings|LimitOverrides|WaitlistEntry)\b|-- platform admin/);
   assert.match(cur, /export interface SiteCheckResult|export interface MarketProfile/);
   assert.equal(sync.withoutAdmin('/** a */\nexport interface AdminX { a: 1 }\n\nexport interface Keep { b: 2 }\n'), 'export interface Keep { b: 2 }\n');
 });
