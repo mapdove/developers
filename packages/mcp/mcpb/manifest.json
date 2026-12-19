@@ -48,7 +48,7 @@
   "tools": [
     {
       "name": "list_cities",
-      "description": "Find the markets (cities) MapDove covers: every US metro and micro area plus every rural county, the whole of Canada, the UK and Australia (e.g. \"toronto\", \"manchester\", \"sydney\"), and the whole UAE (e.g. \"dubai\", \"abu dhabi\")."
+      "description": "Find the markets (cities) MapDove covers: 7,317 in 45 countries, among them every US metro and micro area plus every rural county, Canada, the UK, the EU, Australia, Japan, India, Brazil, Mexico and the Gulf states. q matches a city, county or area name (\"austin\", \"springfield il\", a rural county such as \"loving county\"; a county inside a metro is found by the metro's name); without q the result is the largest markets and the total count."
     },
     {
       "name": "list_categories",
@@ -92,7 +92,7 @@
     },
     {
       "name": "place_workforce",
-      "description": "The workforce around a place: jobs within a radius (default 1 km) by industry, earnings and commute distance, from US Census LEHD LODES where available (check source.kind and available)."
+      "description": "The workforce around a place: jobs within a radius (default 1 km) by industry, earnings and commute distance, from US Census LEHD LODES where available (shown by source.kind and available)."
     },
     {
       "name": "market_overview",
@@ -144,7 +144,7 @@
     },
     {
       "name": "workforce_area",
-      "description": "The workforce in a circle around any point of a city: jobs by industry, earnings and commute distance from US Census LEHD LODES (check source.kind and available). Uses one analysis."
+      "description": "The workforce in a circle around any point of a city: jobs by industry, earnings and commute distance from US Census LEHD LODES (source.kind and available say where it exists). Uses one analysis."
     },
     {
       "name": "area_analysis",

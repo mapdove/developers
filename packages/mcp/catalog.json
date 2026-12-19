@@ -4,7 +4,7 @@
     {
       "name": "list_cities",
       "title": "Find markets",
-      "description": "Find the markets (cities) MapDove covers: every US metro and micro area plus every rural county, the whole of Canada, the UK and Australia (e.g. \"toronto\", \"manchester\", \"sydney\"), and the whole UAE (e.g. \"dubai\", \"abu dhabi\"). Pass q with the place the user names (\"austin\", \"springfield il\", a rural county such as \"loving county\"; a county inside a metro is found by the metro's name); without q you get the largest markets and the total count. Each match has slug, name, region (state), country, currency, units, center [lng, lat], description (the full area title), number of places and population; with q, also neighborhood_names (call it with the city's name to get them). A market is a market area, not the municipality: the city and nearby suburbs (or a rural county), made of the listed neighborhoods; every city-level figure covers all of them. Call this first to turn a place name into its slug.",
+      "description": "Find the markets (cities) MapDove covers: 7,317 in 45 countries, among them every US metro and micro area plus every rural county, Canada, the UK, the EU, Australia, Japan, India, Brazil, Mexico and the Gulf states. q matches a city, county or area name (\"austin\", \"springfield il\", a rural county such as \"loving county\"; a county inside a metro is found by the metro's name); without q the result is the largest markets and the total count. Each match has slug, name, region (state), country, currency, units, center [lng, lat], description (the full area title), number of places and population; with q, also neighborhood_names. A market is a market area, not the municipality: the city and nearby suburbs (or a rural county), made of the listed neighborhoods; every city-level figure covers all of them.",
       "metered": false,
       "props": [
         "description",
@@ -15,14 +15,14 @@
     {
       "name": "list_categories",
       "title": "List categories",
-      "description": "List place categories (slug, name, number of places). Call this to map words like \"gym\", \"coffee shop\" or \"grocery\" to a category slug.",
+      "description": "List place categories (slug, name, number of places). The slugs are the category values the other analyses take.",
       "metered": false,
       "props": []
     },
     {
       "name": "list_brands",
       "title": "List brands",
-      "description": "List brands (slug, name, category, price tier, number of locations), optionally only one category's. Call this to find a brand's slug or the brands in a category.",
+      "description": "List brands (slug, name, category, price tier, number of locations), optionally only one category's.",
       "metered": false,
       "props": [
         "category"
@@ -53,7 +53,7 @@
     {
       "name": "rankings",
       "title": "Rank places",
-      "description": "Rank the places of one category in a city by modeled visits for the period (rank, visits, change_pct vs. the previous period, average daily visits, brand, neighborhood; rank_in_category is the rank in the whole city even when neighborhoods are given). Use it for \"top\" or \"busiest\" questions and, with brand info, to compare brands inside a city.",
+      "description": "Rank the places of one category in a city by modeled visits for the period (rank, visits, change_pct vs. the previous period, average daily visits, brand, neighborhood; rank_in_category is the rank in the whole city even when neighborhoods are given).",
       "metered": false,
       "props": [
         "category",
@@ -82,7 +82,7 @@
     {
       "name": "place_visits",
       "title": "Place visit trend",
-      "description": "A place's modeled visit series (visits, visitors, dwell) by day, week or month, with the average of its category in the same city as a benchmark. Prefer week or month for periods longer than a few weeks.",
+      "description": "A place's modeled visit series (visits, visitors, dwell) by day, week or month, with the average of its category in the same city as a benchmark.",
       "metered": false,
       "props": [
         "description",
@@ -106,7 +106,7 @@
     {
       "name": "place_nearby",
       "title": "Nearby places",
-      "description": "Places near a place, nearest first, optionally one category within a radius (default 2 km). Use it to see what is around a location, such as competitors or complementary businesses.",
+      "description": "Places near a place, nearest first, optionally one category within a radius (default 2 km).",
       "metered": false,
       "props": [
         "category",
@@ -148,7 +148,7 @@
     {
       "name": "place_workforce",
       "title": "Workforce near a place",
-      "description": "The workforce around a place: jobs within a radius (default 1 km) by industry, earnings and commute distance, from US Census LEHD LODES where available (check source.kind and available). Free (no analysis used).",
+      "description": "The workforce around a place: jobs within a radius (default 1 km) by industry, earnings and commute distance, from US Census LEHD LODES where available (shown by source.kind and available). Free (no analysis used).",
       "metered": false,
       "props": [
         "maximum",
@@ -185,7 +185,7 @@
     {
       "name": "market_share",
       "title": "Market share",
-      "description": "Each brand's share of one category's modeled visits in a city for the period, with the previous period's share and the change, independents combined, plus the share trend by week or month. Use it for market share and for which brands are gaining or losing within a category.",
+      "description": "Each brand's share of one category's modeled visits in a city for the period, with the previous period's share and the change, independents combined, plus the share trend by week or month.",
       "metered": false,
       "props": [
         "category",
@@ -231,7 +231,7 @@
     {
       "name": "market_migration",
       "title": "County migration",
-      "description": "Where people moving into a US market's area (its metro or micro area, or the rural county itself; `metro` in the result) come from (direction in) or where people moving out go (direction out): the area's moves in, out and net, each of its counties' net migration, the top origin or destination counties and states, and moves from abroad. US Census ACS 5-year county-to-county migration flows (measured survey estimates, not modeled; check source.kind and available, and quote the period). Every figure is { estimate, moe } with a 90 % margin of error: mention it, and treat flows whose moe is larger than the estimate as uncertain. Free (no analysis used).",
+      "description": "Where people moving into a US market's area (its metro or micro area, or the rural county itself; `metro` in the result) come from (direction in) or where people moving out go (direction out): the area's moves in, out and net, each of its counties' net migration, the top origin or destination counties and states, and moves from abroad. US Census ACS 5-year county-to-county migration flows (measured survey estimates, not modeled; the result carries source.kind, available and the period). Every figure is { estimate, moe } with a 90 % margin of error; a flow whose moe is larger than its estimate is uncertain. Free (no analysis used).",
       "metered": false,
       "props": [
         "city",
@@ -247,7 +247,7 @@
     {
       "name": "tenant_gaps",
       "title": "Tenant gap report",
-      "description": "Uses one analysis. Tenant gap report around an existing place (place_id) or a point (city, lng, lat): the brands that fit the area's demographics but have no location nearby, ranked by score, with the area's catchment. Use it for \"what's missing near …\" or co-tenancy questions. Radius default 2 mi (imperial cities) or 3 km; unit km, mi or min (drive minutes).",
+      "description": "Uses one analysis. Tenant gap report around an existing place (place_id) or a point (city, lng, lat): the brands that fit the area's demographics but have no location nearby, ranked by score, with the area's catchment. Radius default 2 mi (imperial cities) or 3 km; unit km, mi or min (drive minutes).",
       "metered": true,
       "props": [
         "city",
@@ -267,7 +267,7 @@
     {
       "name": "site_check",
       "title": "Site check",
-      "description": "Uses one analysis. Evaluates one site for a concept (a category, e.g. coffee for a café): an existing place (place_id) or a point (city, lng, lat; only coordinates from tool results or that the user typed). Returns a checklist within radius_m (default 500 m): nearby_visits (modeled visits to the places within the radius, summed over the places: one person visiting several places counts more than once, so never call it foot traffic, people or a head count; its percentile is the signal), measured road traffic (US only), residents, household income, daytime workers, competition, complementary places, the nearest notable anchor, growth and modeled rent pressure, each benchmarked as a percentile against the market's own places of the concept or its hex cells, with status good/warn/bad/not_covered and source kind measured or modeled. Zoning, ownership history, parcel price and lease comps are always not_covered: MapDove has no such data, so never estimate them and never advise leasing versus buying. Also returns a deterministic verdict (proceed / caution / pass), a confidence 0-1 (agreement x data quality, explained in method) and recommended actions derived from the checks. Report the verdict and confidence as computed; don't override them.",
+      "description": "Uses one analysis. Evaluates one site for a concept (a category, e.g. coffee for a café): an existing place (place_id) or a point (city, lng, lat). Returns a checklist within radius_m (default 500 m): nearby_visits (modeled visits to the places within the radius, summed over the places: one person visiting several places counts more than once, so it is not a count of people; given with its percentile), measured road traffic (US only), residents, household income, daytime workers, competition, complementary places, the nearest notable anchor, growth and modeled rent pressure, each benchmarked as a percentile against the market's own places of the concept or its hex cells, with status good/warn/bad/not_covered and source kind measured or modeled. Zoning, ownership history, parcel price and lease comps are always not_covered: MapDove has no such data. Also returns a deterministic verdict (proceed / caution / pass), a confidence 0-1 (agreement x data quality, explained in method) and recommended actions derived from the checks. The verdict and confidence come from a fixed rule.",
       "metered": true,
       "props": [
         "category",
@@ -285,7 +285,7 @@
     {
       "name": "site_suitability",
       "title": "Site suitability",
-      "description": "Uses one analysis. Scores every hex cell of a city for opening a business of a category (weighted overlay of the criteria, 0-100) and returns the top sites (rank, score, lng/lat, neighborhood, criteria) spaced apart, plus score statistics. Criteria the market has no data for (e.g. income in the UAE, the Gulf and India) or that are the same everywhere are listed in excluded_criteria, left out of the score and null in criteria: say so, never read them as weak. Use it to find the best areas for a new location.",
+      "description": "Uses one analysis. Scores every hex cell of a city for opening a business of a category (weighted overlay of the criteria, 0-100) and returns the top sites (rank, score, lng/lat, neighborhood, criteria) spaced apart, plus score statistics. Criteria the market has no data for (e.g. income in the UAE, the Gulf and India) or that are the same everywhere are listed in excluded_criteria, left out of the score and null in criteria (no data, not a weak result).",
       "metered": true,
       "props": [
         "category",
@@ -302,7 +302,7 @@
     {
       "name": "score_sites",
       "title": "Score candidate sites",
-      "description": "Uses one analysis. Evaluates 1 to 5 candidate points (label, lng, lat) for a category in a city: suitability score and criteria of the hex cell, Huff forecast of modeled visits and market share, and the population within about 1.6 km. Criteria in excluded_criteria have no data in the market and are left out of the score (null in criteria). Use it to score a specific location or to compare candidates.",
+      "description": "Uses one analysis. Evaluates 1 to 5 candidate points (label, lng, lat) for a category in a city: suitability score and criteria of the hex cell, Huff forecast of modeled visits and market share, and the population within about 1.6 km. Criteria in excluded_criteria have no data in the market and are left out of the score (null in criteria).",
       "metered": true,
       "props": [
         "category",
@@ -338,7 +338,7 @@
     {
       "name": "catchment",
       "title": "Catchment demographics",
-      "description": "Uses one analysis. Demographics within 1 to 4 rings around a point: population, households, income, age, education, daytime population and more per ring. A null figure is not available there: say so, never read it as 0. Rings are distances in km or mi, or drive times in minutes (unit \"min\").",
+      "description": "Uses one analysis. Demographics within 1 to 4 rings around a point: population, households, income, age, education, daytime population and more per ring. A null figure means not available there, not 0. Rings are distances in km or mi, or drive times in minutes (unit \"min\").",
       "metered": true,
       "props": [
         "description",
@@ -354,7 +354,7 @@
     {
       "name": "workforce_area",
       "title": "Workforce in an area",
-      "description": "Uses one analysis (when the city has workforce data). The workforce in a circle around any point of a city: jobs by industry, earnings and commute distance from US Census LEHD LODES (check source.kind and available).",
+      "description": "Uses one analysis (when the city has workforce data). The workforce in a circle around any point of a city: jobs by industry, earnings and commute distance from US Census LEHD LODES (source.kind and available say where it exists).",
       "metered": true,
       "props": [
         "city",
@@ -370,7 +370,7 @@
     {
       "name": "area_analysis",
       "title": "Area analysis",
-      "description": "Uses one analysis. Profiles a polygon inside a city: modeled visits and their trend, places by category, the top places, and the demographics of the area. The polygon is GeoJSON (type Polygon, [lng, lat] rings, first point repeated at the end). Only use coordinates from tool results.",
+      "description": "Uses one analysis. Profiles a polygon inside a city: modeled visits and their trend, places by category, the top places, and the demographics of the area. The polygon is GeoJSON (type Polygon, [lng, lat] rings, first point repeated at the end).",
       "metered": true,
       "props": [
         "city",
@@ -422,7 +422,7 @@
     {
       "name": "search",
       "title": "Search MapDove",
-      "description": "Search MapDove by name for places, brands, cities and categories. Returns up to 20 results ({ id, title, url }); pass an id to fetch for the details. Visit figures in fetched places are modeled estimates, not measurements.",
+      "description": "Search MapDove by name for places, brands, cities and categories. Returns up to 20 results ({ id, title, url }); fetch returns the details of an id. Visit figures in fetched places are modeled estimates, not measurements.",
       "metered": false,
       "extra": true
     },
