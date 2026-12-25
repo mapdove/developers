@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "mapdove",
   "display_name": "MapDove",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Places, brands and markets with modeled foot traffic, trade areas, demographics and site selection.",
   "long_description": "Ask Claude about places, brands and markets with MapDove: rankings, market share, trade areas, visitor journeys, catchment demographics, workforce (US Census LEHD LODES where available), and site analyses such as a site check, Huff forecasts and site suitability. Visit figures are modeled estimates, not measurements. The extension runs a small local process that forwards every call to MapDove's hosted MCP server with your API key (Settings → API keys; it needs a plan with API access). Each tool call counts as one API call, and site analyses also use one analysis of your plan. Prefer no install and OAuth sign-in on any plan? Add https://api.mapdove.com/mcp as a custom connector instead.",
   "author": {
@@ -48,7 +48,7 @@
   "tools": [
     {
       "name": "list_cities",
-      "description": "Find the markets (cities) MapDove covers: 7,317 in 45 countries, among them every US metro and micro area plus every rural county, Canada, the UK, the EU, Australia, Japan, India, Brazil, Mexico and the Gulf states. q matches a city, county or area name (\"austin\", \"springfield il\", a rural county such as \"loving county\"; a county inside a metro is found by the metro's name); without q the result is the largest markets and the total count."
+      "description": "Find the markets (cities) MapDove covers: 7,348 in 46 countries, among them every US metro and micro area plus every rural county, Canada, the UK, the EU, Switzerland, Australia, Japan, India, Brazil, Mexico and the Gulf states. q matches a city, county or area name (\"austin\", \"springfield il\", a rural county such as \"loving county\"; a county inside a metro is found by the metro's name); without q the result is the largest markets and the total count."
     },
     {
       "name": "list_categories",

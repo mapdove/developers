@@ -2012,7 +2012,9 @@ export interface MarketProfile {
     // Asia (docs/INTERNATIONAL.md; shown once loaded)
     | 'SG' | 'KR' | 'JP' | 'IN' | 'TR'
     // the Americas
-    | 'MX';
+    | 'MX'
+    // Europe outside the EU
+    | 'CH';
   currency: string;
   units: 'metric' | 'imperial';
   population: number | null;

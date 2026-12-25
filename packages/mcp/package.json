@@ -1,6 +1,6 @@
 {
   "name": "@mapdove/mcp",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "MapDove MCP server over stdio or Streamable HTTP (--http): a local front for MapDove's hosted MCP server (modeled foot traffic, trade areas, demographics and site selection), authenticated with an API key",
   "license": "MIT",
   "type": "module",
